@@ -1,0 +1,50 @@
+
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model User {
+  id                     String         @id @onCreate(uuid())
+  full_name              String
+  email                  String         @unique
+  password_hash          String?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime?      @onUpdate(now())
+  conversationsAsFirst   Conversation[]  @relation("ConversationFirstUser")
+  conversationsAsSecond  Conversation[]  @relation("ConversationSecondUser")
+  sentMessages           Message[]
+}
+
+model Conversation {
+  id          String    @id @onCreate(uuid())
+  first_user  User      @relation("ConversationFirstUser", fields: [f_userId], references: [id], onDelete: Cascade)
+  f_userId    String
+  second_user User      @relation("ConversationSecondUser", fields: [s_userId], references: [id], onDelete: Cascade)
+  s_userId    String
+  messages    Message[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @onUpdate(now())
+
+  @@unique([f_userId, s_userId])
+}
+
+model Message {
+  id              String       @id @onCreate(uuid())
+  conversation    Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  conversation_id String
+  expediteur      User         @relation(fields: [expediteur_id], references: [id], onDelete: Cascade)
+  expediteur_id   String
+  content         String
+  sendAt          DateTime     @default(now())
+  receiveAt       DateTime?
+  readAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime?    @onUpdate(now())
+}
+
+//npx prisma contract emit
+//npx prisma migration plan
+//npx prisma db migrate

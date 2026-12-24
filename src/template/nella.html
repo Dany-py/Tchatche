@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réservation – Lomé Palace</title>
+  <style>
+    :root {
+      --or-clair: #F5D36A;     /* boutons, titres, accents */
+      --or-fonce: #A88724;     /* textes et détails dorés */
+      --brun: #262321;         /* en-tête, hero, footer */
+      --fond-doux: #FFFAF0;    /* arrière-plan doux */
+      --blanc: #FFFFFF;        /* fond cartes, texte sur sombre */
+      --gris: #6F6A64;         /* textes secondaires */
+      --gris-brun: #55514D;    /* fond de navigation */
+      --bordure: #EADFC0;
+      --rayon: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--fond-doux);
+      color: var(--brun);
+      line-height: 1.6;
+    }
+
+    /* ---------- En-tête ---------- */
+    .entete {
+      background: var(--brun);
+      color: var(--blanc);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo { font-size: 1.2rem; font-weight: 700; letter-spacing: .1em; }
+    .logo span { color: var(--or-clair); }
+    .entete small { color: var(--or-fonce); font-size: .8rem; text-align: right; }
+
+    /* ---------- Navigation ---------- */
+    .nav {
+      background: var(--gris-brun);
+      display: flex;
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav a {
+      color: var(--blanc);
+      text-decoration: none;
+      padding: .8rem 1rem;
+      font-size: .9rem;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+    }
+    .nav a:hover, .nav a.actif { border-bottom-color: var(--or-clair); color: var(--or-clair); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      background: var(--brun);
+      color: var(--blanc);
+      text-align: center;
+      padding: 3rem 1.25rem 3.5rem;
+    }
+    .hero .etiquette {
+      color: var(--or-fonce);
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-size: .8rem;
+      margin-bottom: .75rem;
+    }
+    .hero h1 {
+      color: var(--or-clair);
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      line-height: 1.25;
+      max-width: 760px;
+      margin: 0 auto .75rem;
+    }
+    .hero p { color: #d9d4cc; }
+
+    /* ---------- Sections ---------- */
+    main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    section {
+      background: var(--blanc);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      scroll-margin-top: 60px;
+    }
+    h2 {
+      color: var(--or-fonce);
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      padding-bottom: .5rem;
+      border-bottom: 2px solid var(--or-clair);
+      display: flex;
+      gap: .6rem;
+      align-items: center;
+    }
+    h2 .num {
+      background: var(--or-clair);
+      color: var(--brun);
+      width: 1.7rem; height: 1.7rem;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+    .secondaire { color: var(--gris); font-size: .9rem; }
+
+    /* ---------- 1. Choix de la suite ---------- */
+    .titre-service {
+      font-size: 1.3rem;
+      color: var(--brun);
+      margin-bottom: .25rem;
+    }
+    .choix-suites { display: grid; gap: .6rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .choix-suites label {
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      padding: .7rem .8rem;
+      cursor: pointer;
+      display: block;
+    }
+    .choix-suites label:hover { border-color: var(--or-fonce); }
+    .choix-suites input { display: none; }
+    .choix-suites .nom { display: block; font-weight: 600; }
+    .choix-suites .tarif { display: block; color: var(--or-fonce); font-size: .85rem; }
+    .choix-suites label:has(input:checked) { background: var(--or-clair); border-color: var(--or-fonce); }
+    .choix-suites label:has(input:checked) .tarif { color: var(--brun); }
+
+    /* ---------- 2. Séjour ---------- */
+    .tableau { width: 100%; border-collapse: collapse; }
+    .tableau th, .tableau td {
+      text-align: left;
+      padding: .75rem .5rem;
+      border-bottom: 1px solid var(--bordure);
+      vertical-align: middle;
+    }
+    .tableau th { color: var(--gris); font-weight: 500; width: 38%; }
+    .tableau tr:last-child th, .tableau tr:last-child td { border-bottom: none; }
+    .champ-date {
+      font: inherit;
+      padding: .35rem .5rem;
+      border: 1px solid var(--bordure);
+      border-radius: 8px;
+      background: var(--fond-doux);
+      color: var(--brun);
+      margin-top: .25rem;
+    }
+    .champ-date:focus { outline: 2px solid var(--or-clair); }
+    .compteur { display: inline-flex; align-items: center; gap: .5rem; margin-right: 1rem; }
+    .compteur button {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--or-fonce);
+      background: var(--blanc);
+      color: var(--or-fonce);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .compteur button:hover { background: var(--or-clair); color: var(--brun); }
+    .alerte {
+      display: none;
+      margin-top: .75rem;
+      padding: .6rem .9rem;
+      border-radius: 8px;
+      background: #fdecea;
+      color: #8a2a1f;
+      font-size: .9rem;
+    }
+
+    /* ---------- 3. Chambre ---------- */
+    .liste-chambre { list-style: none; display: grid; gap: .6rem; }
+    .liste-chambre li { display: flex; gap: .5rem; }
+    .liste-chambre b { color: var(--or-fonce); min-width: 110px; }
+    .equipements { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .pastille {
+      background: var(--fond-doux);
+      border: 1px solid var(--bordure);
+      padding: .2rem .7rem;
+      border-radius: 999px;
+      font-size: .85rem;
+    }
+    .vue-choix { display: inline-flex; gap: .5rem; flex-wrap: wrap; }
+    .vue-choix label {
+      border: 1px solid var(--bordure);
+      border-radius: 999px;
+      padding: .15rem .8rem;
+      cursor: pointer;
+      font-size: .9rem;
+    }
+    .vue-choix input { display: none; }
+    .vue-choix label:has(input:checked) { background: var(--or-clair); border-color: var(--or-fonce); font-weight: 700; }
+
+    /* ---------- 4. Services ---------- */
+    .deux-colonnes { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .bloc { border-radius: 12px; padding: 1.1rem; border: 1px solid var(--bordure); }
+    .bloc.inclus { background: var(--fond-doux); }
+    .bloc h3 { font-size: 1rem; margin-bottom: .75rem; color: var(--or-fonce); }
+    .bloc ul { list-style: none; display: grid; gap: .5rem; }
+    .bloc.inclus li::before { content: "✓"; color: var(--or-fonce); font-weight: 700; margin-right: .5rem; }
+    .service-payant {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: .55rem .7rem;
+      border: 1px solid var(--bordure);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .service-payant:hover { border-color: var(--or-fonce); }
+    .service-payant:has(input:checked) { background: var(--or-clair); border-color: var(--or-fonce); }
+    .service-payant input { accent-color: var(--or-fonce); width: 18px; height: 18px; }
+    .service-payant .nom { flex: 1; }
+    .service-payant .tarif { color: var(--or-fonce); font-weight: 700; white-space: nowrap; font-size: .9rem; }
+    .service-payant:has(input:checked) .tarif { color: var(--brun); }
+
+    /* ---------- 5. Prix ---------- */
+    .ligne-prix {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .6rem 0;
+      border-bottom: 1px dashed var(--bordure);
+    }
+    .ligne-prix span:first-child { color: var(--gris); }
+    .total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--brun);
+      color: var(--blanc);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-size: 1.1rem;
+    }
+    .total strong { color: var(--or-clair); font-size: 1.5rem; }
+    .paiement { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .5rem; }
+    .paiement label {
+      flex: 1 1 120px;
+      text-align: center;
+      padding: .6rem;
+      border: 1px solid var(--bordure);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .paiement input { display: none; }
+    .paiement label:has(input:checked) { background: var(--or-clair); border-color: var(--or-fonce); font-weight: 700; }
+
+    /* ---------- 6. Conditions ---------- */
+    .conditions { list-style: none; display: grid; gap: .6rem; }
+    .conditions li { display: flex; gap: .6rem; }
+    .conditions li::before { content: "◆"; color: var(--or-fonce); }
+
+    /* ---------- Récap + boutons ---------- */
+    .recap {
+      background: var(--blanc);
+      border-left: 5px solid var(--or-clair);
+      border-radius: 0 12px 12px 0;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border-top: 1px solid var(--bordure);
+      border-right: 1px solid var(--bordure);
+      border-bottom: 1px solid var(--bordure);
+    }
+    .recap p { margin: .2rem 0; }
+    .recap b { color: var(--or-fonce); }
+    .btn {
+      background: var(--or-clair);
+      color: var(--brun);
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+    }
+    .btn:hover { background: #efc94f; transform: translateY(-2px); }
+    .btn.secondaire {
+      background: transparent;
+      border: 1px solid var(--or-fonce);
+      color: var(--or-fonce);
+      margin-top: .6rem;
+    }
+
+    .confirmation {
+      position: fixed;
+      inset: auto 1rem 1rem 1rem;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--brun);
+      color: var(--blanc);
+      border-left: 5px solid var(--or-clair);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,.35);
+      display: none;
+      z-index: 20;
+    }
+    .confirmation strong { color: var(--or-clair); }
+
+    /* ---------- Pied de page ---------- */
+    footer {
+      background: var(--brun);
+      color: var(--blanc);
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: .9rem;
+    }
+    footer .or { color: var(--or-clair); font-weight: 700; letter-spacing: .1em; }
+    footer p { color: #cfc9c0; margin-top: .4rem; }
+
+    @media (max-width: 520px) {
+      .tableau th, .tableau td { display: block; width: 100%; padding: .3rem 0; }
+      .tableau th { padding-top: .8rem; }
+      .liste-chambre li { flex-direction: column; gap: 0; }
+    }
+    @media print {
+      .nav, .btn, .confirmation { display: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="entete">
+    <div class="logo">LOMÉ <span>PALACE</span></div>
+    <small>Lomé, Togo · Réception 24h/24</small>
+  </header>
+
+  <nav class="nav">
+    <a href="#service">Service</a>
+    <a href="#sejour">Séjour</a>
+    <a href="#chambre">Chambre</a>
+    <a href="#services">Services</a>
+    <a href="#prix">Prix</a>
+    <a href="#conditions">Conditions</a>
+  </nav>
+
+  <div class="hero">
+    <div class="etiquette">Service réservé</div>
+    <h1 id="hero-titre">Suite Standard – Petit-déjeuner inclus</h1>
+    <p id="hero-resume">—</p>
+  </div>
+
+  <main>
+
+    <!-- 1. Titre du service -->
+    <section id="service">
+      <h2><span class="num">1</span> Titre du service</h2>
+      <p class="titre-service" id="titre-service"></p>
+      <p class="secondaire">Choisissez votre suite :</p>
+      <div class="choix-suites" id="choix-suites"></div>
+    </section>
+
+    <!-- 2. Détails du séjour -->
+    <section id="sejour">
+      <h2><span class="num">2</span> Détails du séjour</h2>
+      <table class="tableau">
+        <tr>
+          <th>Date d'arrivée</th>
+          <td>
+            <strong id="txt-arrivee"></strong> à partir de 14h00<br>
+            <input type="date" id="arrivee" class="champ-date" value="2026-12-23" aria-label="Date d'arrivée">
+          </td>
+        </tr>
+        <tr>
+          <th>Date de départ</th>
+          <td>
+            <strong id="txt-depart"></strong> avant 12h00<br>
+            <input type="date" id="depart" class="champ-date" value="2026-12-25" aria-label="Date de départ">
+          </td>
+        </tr>
+        <tr>
+          <th>Nombre de nuits</th>
+          <td><strong id="txt-nuits"></strong></td>
+        </tr>
+        <tr>
+          <th>Nombre de personnes</th>
+          <td>
+            <span class="compteur">
+              <button type="button" data-cible="adultes" data-delta="-1" aria-label="Moins d'adultes">−</button>
+              <strong id="adultes">2</strong> <span id="lib-adultes">adultes</span>
+              <button type="button" data-cible="adultes" data-delta="1" aria-label="Plus d'adultes">+</button>
+            </span>
+            <span class="compteur">
+              <button type="button" data-cible="enfants" data-delta="-1" aria-label="Moins d'enfants">−</button>
+              <strong id="enfants">0</strong> <span id="lib-enfants">enfant</span>
+              <button type="button" data-cible="enfants" data-delta="1" aria-label="Plus d'enfants">+</button>
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <th>Nombre de chambres</th>
+          <td>
+            <span class="compteur">
+              <button type="button" data-cible="chambres" data-delta="-1" aria-label="Moins de chambres">−</button>
+              <strong id="chambres">1</strong> <span id="lib-chambres">chambre</span>
+              <button type="button" data-cible="chambres" data-delta="1" aria-label="Plus de chambres">+</button>
+            </span>
+          </td>
+        </tr>
+      </table>
+      <div class="alerte" id="alerte"></div>
+    </section>
+
+    <!-- 3. Détails de la chambre -->
+    <section id="chambre">
+      <h2><span class="num">3</span> Détails de la chambre</h2>
+      <ul class="liste-chambre">
+        <li><b>Type de lit</b> <span id="c-lit"></span></li>
+        <li>
+          <b>Vue</b>
+          <span class="vue-choix">
+            <label><input type="radio" name="vue" value="mer" checked>Vue sur mer</label>
+            <label><input type="radio" name="vue" value="ville">Vue sur ville</label>
+          </span>
+        </li>
+        <li><b>Capacité</b> <span id="c-capacite"></span></li>
+        <li><b>Surface</b> <span id="c-surface"></span></li>
+        <li><b>Équipements</b> <span class="equipements" id="c-equip"></span></li>
+      </ul>
+    </section>
+
+    <!-- 4. Services -->
+    <section id="services">
+      <h2><span class="num">4</span> Services inclus et non inclus</h2>
+      <div class="deux-colonnes">
+
+        <div class="bloc inclus">
+          <h3>Services INCLUS dans le prix</h3>
+          <ul>
+            <li>Petit-déjeuner</li>
+            <li>Wi-Fi gratuit</li>
+            <li>Ménage quotidien</li>
+            <li>Parking sécurisé</li>
+            <li>Accès piscine et plage</li>
+            <li>Réception 24h/24</li>
+          </ul>
+        </div>
+
+        <div class="bloc">
+          <h3>Services PAYANTS, en supplément</h3>
+          <ul id="liste-extras"></ul>
+          <p class="secondaire" style="margin-top:.6rem">Repas du restaurant : tarif par personne et par jour. Navette : forfait.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. Prix -->
+    <section id="prix">
+      <h2><span class="num">5</span> Prix total</h2>
+
+      <div class="ligne-prix"><span>Prix par nuit</span><strong id="p-nuit"></strong></div>
+      <div class="ligne-prix"><span>Nombre de nuits</span><strong id="p-nuits"></strong></div>
+      <div class="ligne-prix"><span>Nombre de chambres</span><strong id="p-chambres"></strong></div>
+      <div class="ligne-prix"><span>Sous-total chambre</span><strong id="p-sous-total"></strong></div>
+      <div id="lignes-extras"></div>
+
+      <div class="total">
+        <span>Total à payer</span>
+        <strong id="p-total"></strong>
+      </div>
+      <p class="secondaire" id="note-devis" style="display:none;margin-bottom:.75rem">
+        Le tarif de cette suite est établi sur demande : la réception vous envoie un devis détaillé.
+      </p>
+
+      <p><b style="color:var(--or-fonce)">Mode de paiement</b></p>
+      <div class="paiement">
+        <label><input type="radio" name="paiement" value="Espèces" checked>Espèces</label>
+        <label><input type="radio" name="paiement" value="Mobile Money">Mobile Money</label>
+        <label><input type="radio" name="paiement" value="Carte">Carte</label>
+      </div>
+    </section>
+
+    <!-- 6. Conditions -->
+    <section id="conditions">
+      <h2><span class="num">6</span> Conditions</h2>
+      <ul class="conditions">
+        <li>Annulation gratuite jusqu'à 24h avant l'arrivée</li>
+        <li>Présenter une pièce d'identité à l'arrivée</li>
+        <li>Caution de 20 000 FCFA demandée</li>
+      </ul>
+    </section>
+
+    <div class="recap" id="recap"></div>
+    <button class="btn" id="btn-confirmer" type="button">Confirmer la réservation</button>
+    <button class="btn secondaire" type="button" onclick="window.print()">Imprimer le récapitulatif</button>
+
+  </main>
+
+  <div class="confirmation" id="confirmation" role="status"></div>
+
+  <footer>
+    <div class="or">LOMÉ PALACE</div>
+    <p>Hôtel haut de gamme · Lomé, Togo</p>
+    <p>Restaurant · Piscine · Plage · Service en chambre</p>
+  </footer>
+
+  <script>
+    // ================= DONNÉES =================
+    const CAUTION = 20000;
+
+    const SUITES = {
+      standard: {
+        nom: 'Suite Standard', prix: 20000,
+        lit: '1 grand lit double', capacite: 2, surface: '28 m²',
+        equip: ['Climatisation', 'Wi-Fi', 'TV', 'Douche chaude', 'Réfrigérateur']
+      },
+      vip: {
+        nom: 'Suite VIP', prix: 100000,
+        lit: '1 lit king size', capacite: 3, surface: '65 m²',
+        equip: ['Climatisation', 'Wi-Fi', 'TV écran plat', 'Baignoire', 'Minibar', 'Balcon privé']
+      },
+      familiale: {
+        nom: 'Suite Familiale', prix: 60000,
+        lit: '1 lit double + 2 lits simples', capacite: 5, surface: '55 m²',
+        equip: ['Climatisation', 'Wi-Fi', 'TV', 'Douche chaude', 'Réfrigérateur', 'Coin salon']
+      },
+      pro: {
+        nom: 'Suite Pro', prix: null,
+        lit: '1 grand lit double', capacite: 2, surface: '40 m²',
+        equip: ['Climatisation', 'Wi-Fi haut débit', 'Bureau de travail', 'TV', 'Machine à café']
+      },
+      romance: {
+        nom: 'Suite Romance', prix: null,
+        lit: '1 lit king size', capacite: 2, surface: '45 m²',
+        equip: ['Climatisation', 'Wi-Fi', 'Jacuzzi', 'Décoration romantique', 'Minibar']
+      }
+    };
+
+    // mode : 'personne-jour' | 'forfait' | 'demande'
+    const EXTRAS = [
+      { id: 'dejeuner',  nom: 'Déjeuner',            prix: 7500,  mode: 'personne-jour' },
+      { id: 'diner',     nom: 'Dîner',               prix: 10000, mode: 'personne-jour' },
+      { id: 'navette',   nom: 'Navette aéroport',    prix: 15000, mode: 'forfait' },
+      { id: 'blanch',    nom: 'Blanchisserie',       prix: null,  mode: 'demande' },
+      { id: 'chambre',   nom: 'Service en chambre',  prix: null,  mode: 'demande' }
+    ];
+
+    // ================= OUTILS =================
+    const el = id => document.getElementById(id);
+    const fmt = n => n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' FCFA';
+    const maj = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const jourComplet = d => maj(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    const jourCourt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const pluriel = (n, s, p) => n > 1 ? p : s;
+
+    //const etat = { suite
